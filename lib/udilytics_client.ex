@@ -13,11 +13,10 @@ defmodule UdilyticsClient do
   ## Why this is not called `Udilytics`
 
   The udilytics *server* is the OTP application `:udilytics` and it already
-  defines a `Udilytics` module. Ticket 07 has udilytics monitoring itself,
-  which makes this package a dependency of that one — so a client named
-  `Udilytics` in an app named `:udilytics` could never be compiled into the
-  same release as the server it reports to. The ticket text's `Udilytics.track/3`
-  was written before that consequence was noticed.
+  defines a `Udilytics` module. udilytics monitors itself, which makes this
+  package a dependency of that one — so a client named `Udilytics` in an app
+  named `:udilytics` could never be compiled into the same release as the
+  server it reports to.
 
   So: OTP application `:udilytics_client`, every module under
   `UdilyticsClient.*`. Nothing here can collide with anything the server
@@ -26,7 +25,7 @@ defmodule UdilyticsClient do
   ## Installation
 
       # mix.exs
-      {:udilytics_client, path: "../udilytics/client"}
+      {:udilytics_client, github: "udin-io/udilytics-client", tag: "v0.1.0"}
 
       # config/runtime.exs
       config :udilytics_client,

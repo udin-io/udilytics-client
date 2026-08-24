@@ -10,9 +10,9 @@ defmodule UdilyticsClient.Config do
 
     * `enabled: false` — the explicit switch, and what a host application's
       `config/test.exs` should set;
-    * no `:endpoint` or no `:api_key` — *misconfiguration*, which the ticket
-      requires be invisible to the host. It is logged once, loudly, at
-      application start, and then nothing is sent. A library that crashed a
+    * no `:endpoint` or no `:api_key` — *misconfiguration*, which must be
+      invisible to the host. It is logged once, loudly, at application
+      start, and then nothing is sent. A library that crashed a
       boot sequence over a missing analytics key would be exactly the kind of
       dependency this one is trying not to be; and
     * `impl: SomeModule` — a host application's own test double, which takes

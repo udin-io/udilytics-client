@@ -1,7 +1,7 @@
 # udilytics_client
 
-The Elixir client for [udilytics](../README.md). Add it, configure a key, call
-`UdilyticsClient.track/3`.
+The Elixir client for [udilytics](https://github.com/udin-io/udilytics). Add it,
+configure a key, call `UdilyticsClient.track/3`.
 
 ```elixir
 UdilyticsClient.track("order.placed", 99.90, subject_id: user.id, tags: %{plan: "pro"})
@@ -18,28 +18,34 @@ has no data in it.
 ## Why it is not called `Udilytics`
 
 The udilytics *server* is the OTP application `:udilytics`, and it already
-defines a `Udilytics` module. Ticket 07 has udilytics monitoring itself, which
-makes this package a dependency of that one — so a client named `Udilytics`
-inside an application named `:udilytics` could never be compiled into the same
-release as the server it reports to. Ticket 04's `Udilytics.track/3` was written
-before that consequence was noticed.
+defines a `Udilytics` module. udilytics monitors itself, which makes this
+package a dependency of that one — so a client named `Udilytics` inside an
+application named `:udilytics` could never be compiled into the same release as
+the server it reports to.
 
-So: OTP application `:udilytics_client`, every module under `UdilyticsClient.*`,
-its own Mix project under `client/` in the udilytics repository. Nothing here
-can collide with anything the server defines, in either direction, now or later.
+So: OTP application `:udilytics_client`, every module under `UdilyticsClient.*`.
+Nothing here can collide with anything the server defines, in either direction,
+now or later.
 
-It is a subdirectory rather than a separate repository because the wire format
-and the resource that validates it live in this repository, and a client whose
-contract is one `git pull` away from its server is a client that stays honest.
-The root project's `mix format`, `elixirc_paths` and Sobelow configuration do
-not reach into `client/` — it is formatted, compiled and linted by its own
-project.
+## Where the contract lives
+
+The wire format this client speaks, and the resource that validates it, live in
+the [server repository](https://github.com/udin-io/udilytics). This package
+duplicates two of the server's rules on purpose — the event name format and the
+shape of `tags`, both in `UdilyticsClient.Event` — because the ingestion
+endpoint is all-or-nothing per request, so one bad event would otherwise take
+out every event batched with it.
+
+That duplication can drift. The server pins this package by tag and runs its
+contract tests against it, so a version bump is where drift is caught;
+`UdilyticsClient.Delivery`'s `422` handling is the runtime backstop for when it
+is not.
 
 ## Installation
 
 ```elixir
 # mix.exs
-{:udilytics_client, path: "../udilytics/client"}
+{:udilytics_client, github: "udin-io/udilytics-client", tag: "v0.1.0"}
 ```
 
 ```elixir
@@ -231,13 +237,17 @@ is for mocking *the client*, not the socket underneath it.
 ## Developing this package
 
 ```
-cd client
 mix deps.get
 mix test
 mix format
+mix deps.audit
 ```
+
+There is no database and no server involved — the suite stubs the transport with
+`Req.Test`, which is why it is `async: true` throughout.
 
 The end-to-end test — a real `UdilyticsClient.Buffer` posting over a real socket
 to a real ingestion endpoint, with the rows read back out of the hypertable —
-lives in the server project, at `test/udilytics_web/client_ingestion_test.exs`,
-because that is where the server is.
+lives in the [server repository](https://github.com/udin-io/udilytics), at
+`test/udilytics_web/client_ingestion_test.exs`, because that is where the server
+is. Bumping the tag the server pins here is what runs it.
